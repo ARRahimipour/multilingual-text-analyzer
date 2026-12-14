@@ -349,3 +349,7 @@ Ph.D. Candidate in Computer Engineering – Artificial Intelligence
 Department of Computer Engineering, NT.B, Islamic Azad University, Tehran, Iran
 
 [info@arrahimipour.com](mailto:info@arrahimipour.com) · [arrahimipour.com](https://arrahimipour.com)
+
+## Sessions 5–6 hotfix
+
+See [Advanced NLP Hotfix](docs/ADVANCED_NLP_HOTFIX.md) for Word Embeddings and sequence model experiments.

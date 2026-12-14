@@ -63,3 +63,9 @@ Restores expanded handout activities after temporary release files expired: stop
 ## Earlier changes
 
 The Git history records the initial analyzer, CLI/report exports, desktop interface, author details, removal of the 300-word target, and subsequent text-display fixes. The important behavior fixes were quoted-punctuation sentence boundaries and the move from Tk to Qt for Persian/Arabic layout. See `git log` for the original commit dates and messages.
+
+## Sessions 5–6 hotfix
+
+- Added PPMI/SVD, CBOW, Skip-gram, FastText, repeated-seed embedding evaluation and RNN/LSTM/GRU/BiLSTM comparison.
+- Added L1 TF-IDF normalization, labeled Persian fixtures and regression tests.
+- Preserved existing six-stage workbench and CLI operations.

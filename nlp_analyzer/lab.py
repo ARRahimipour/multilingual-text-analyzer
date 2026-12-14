@@ -6,11 +6,14 @@ from .normalization import NormalizationOptions, normalization_audit, unicode_in
 from .tokenization import (compare_tokenizers, tokenize, SubwordModel, vocabulary_encode, prepare_batch, chunk_text)
 from .analytics import morphology, corpus_features, classify
 
-OPERATIONS = ('normalize', 'unicode', 'compare', 'subword', 'oov', 'batch', 'chunk', 'morphology', 'features', 'classify', 'stopwords', 'pipeline', 'representation', 'search', 'classify_compare', 'learn_stopwords', 'library_pipeline', 'six_stages')
+OPERATIONS = ('normalize', 'unicode', 'compare', 'subword', 'oov', 'batch', 'chunk', 'morphology', 'features', 'classify', 'stopwords', 'pipeline', 'representation', 'search', 'classify_compare', 'learn_stopwords', 'library_pipeline', 'six_stages', 'cooccurrence', 'embeddings', 'embedding_compare', 'sequence_compare', 'recurrent_dynamics')
 
 
 def run_lab(operation, text, corpus=None, **settings):
     corpus = corpus if corpus is not None else [text]
+    from .advanced_lab import OPERATIONS as ADVANCED_OPERATIONS, run_advanced
+    if operation in ADVANCED_OPERATIONS:
+        return run_advanced(operation, text, corpus, **settings)
     from .course_extensions import (stopword_activity, pipeline_comparison, representation,
                                     search_documents, classification_comparison, learned_stopwords, library_pipeline)
     if operation == 'six_stages':

@@ -1,0 +1,4 @@
+# Optional Sessions 5–6 dependencies. Use the existing project environment.
+# PyTorch CPU wheels can be installed from the official CPU index separately.
+gensim>=4.4,<5
+torch>=2.2,<3

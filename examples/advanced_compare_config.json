@@ -1,0 +1,12 @@
+{
+  "language": "fa",
+  "advanced": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "dimensions": 32,
+    "epochs": 15
+  }
+}

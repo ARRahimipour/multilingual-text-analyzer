@@ -1,0 +1,8 @@
+{
+  "language": "fa",
+  "vectorizer": {
+    "norm": "l1",
+    "ngram_min": 1,
+    "ngram_max": 2
+  }
+}

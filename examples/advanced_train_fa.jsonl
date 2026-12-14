@@ -1,0 +1,24 @@
+{"text": "این فیلم بسیار خوب و جذاب بود", "label": "positive"}
+{"text": "این فیلم بسیار بد و خسته‌کننده بود", "label": "negative"}
+{"text": "داستان فیلم دلچسب و شیرین بود", "label": "positive"}
+{"text": "داستان فیلم ضعیف و بی‌مزه بود", "label": "negative"}
+{"text": "از تماشای این اثر لذت بردم", "label": "positive"}
+{"text": "از تماشای این اثر پشیمان شدم", "label": "negative"}
+{"text": "بازیگران فیلم عالی بودند", "label": "positive"}
+{"text": "بازیگران فیلم ناامیدکننده بودند", "label": "negative"}
+{"text": "کیفیت تصویر خوب و روشن بود", "label": "positive"}
+{"text": "کیفیت تصویر بد و تاریک بود", "label": "negative"}
+{"text": "این فیلم ارزش دیدن دارد", "label": "positive"}
+{"text": "این فیلم ارزش دیدن ندارد", "label": "negative"}
+{"text": "موسیقی فیلم بسیار زیبا بود", "label": "positive"}
+{"text": "موسیقی فیلم آزاردهنده بود", "label": "negative"}
+{"text": "روایت داستان من را خوشحال کرد", "label": "positive"}
+{"text": "روایت داستان من را ناراحت کرد", "label": "negative"}
+{"text": "پایان فیلم رضایت‌بخش بود", "label": "positive"}
+{"text": "پایان فیلم ناامیدکننده بود", "label": "negative"}
+{"text": "فیلم را به دوستان پیشنهاد می‌کنم", "label": "positive"}
+{"text": "فیلم را به دوستان پیشنهاد نمی‌کنم", "label": "negative"}
+{"text": "داستان جذاب و شخصیت‌ها باورپذیر بودند", "label": "positive"}
+{"text": "داستان ضعیف و شخصیت‌ها غیرواقعی بودند", "label": "negative"}
+{"text": "تماشای فیلم تجربه خوبی بود", "label": "positive"}
+{"text": "تماشای فیلم تجربه بدی بود", "label": "negative"}

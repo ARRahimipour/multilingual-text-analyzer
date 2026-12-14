@@ -154,6 +154,11 @@ class CourseLab(QDialog):
             self.flags['persian_letters'].setChecked(self.language.currentText() == 'fa')
             self.flags['casefold'].setChecked(self.language.currentText() == 'en')
         descriptions = {
+            'cooccurrence': 'Sparse word-context matrix, PPMI and truncated SVD.',
+            'embeddings': 'Train CBOW, Skip-gram or FastText; inspect neighbors and PCA coordinates. Use Advanced options.',
+            'embedding_compare': 'Compare L1/L2 TF-IDF and static embeddings across seeds. Corpus: labeled JSONL.',
+            'sequence_compare': 'Train RNN, LSTM, GRU and BiLSTM with packed sequences and validation early stopping. Corpus: labeled JSONL.',
+            'recurrent_dynamics': 'Inspect hidden states and illustrative vanishing/exploding factors.',
             'six_stages': 'Six distinct, sequential snapshots: raw → cleaning → normalization → tokenization → optional stopwords → stemming OR lemmatization. Export all evidence as JSON.',
             'library_pipeline': 'Run actual Hazm/NLTK stages. English needs optional local resources.',
             'stopwords': 'Dictionary, custom or statistical stopwords; protect negation and domain terms with Advanced options.',
@@ -204,12 +209,12 @@ class CourseLab(QDialog):
         try: settings = self.settings()
         except (ValueError, TypeError) as exc: self.show_error(str(exc)); return
         corpus = [row for row in self.corpus.toPlainText().splitlines() if row.strip()]
-        if (op in ('oov', 'batch', 'features', 'classify', 'representation', 'search', 'classify_compare', 'learn_stopwords', 'stopwords')
+        if (op in ('oov', 'batch', 'features', 'classify', 'representation', 'search', 'classify_compare', 'learn_stopwords', 'stopwords', 'cooccurrence', 'embeddings', 'embedding_compare', 'sequence_compare')
             or (op == 'six_stages' and settings.get('stopword_mode') == 'statistical' and settings.get('remove_stopwords', True))
             or (op in ('subword', 'chunk') and not self.model_path and (op == 'subword' or settings['use_subword']))) and not corpus:
             QMessageBox.warning(self, 'Corpus needed', 'Paste or open separate training documents first.'); return
         if save_to: settings['save_model'] = str(save_to)
-        if op in ('classify', 'classify_compare'):
+        if op in ('classify', 'classify_compare', 'embedding_compare', 'sequence_compare'):
             try: settings['training_records'] = [json.loads(row) for row in corpus]
             except ValueError as exc: QMessageBox.warning(self, 'Invalid JSONL', str(exc)); return
             settings['evaluation_records'] = self.evaluation_records
@@ -226,7 +231,7 @@ class CourseLab(QDialog):
     def show_result(self, result):
         self.last_result = result
         matrix_lines = []
-        for key in ('vocabulary', 'document_frequency', 'idf', 'bow', 'tfidf', 'cosine_similarity', 'input_ids', 'attention_mask', 'bow_csr', 'tfidf_csr'):
+        for key in ('vocabulary', 'document_frequency', 'idf', 'bow', 'tfidf', 'cosine_similarity', 'input_ids', 'attention_mask', 'bow_csr', 'tfidf_csr', 'cooccurrence_preview', 'ppmi_preview', 'embedding_preview', 'pca_coordinates'):
             if key in result: matrix_lines.append(key + ':\n' + json.dumps(result[key], ensure_ascii=False, indent=2))
         self.matrices.setPlainText('\n\n'.join(matrix_lines) or 'This activity does not produce a matrix.')
         self.json_view.setPlainText(json.dumps(result, ensure_ascii=False, indent=2))
@@ -267,11 +272,13 @@ class CourseLab(QDialog):
             self.tabs.setCurrentWidget(self.six_step_tabs)
         else:
             for view in self.six_step_views: view.clear()
+        for key in ('summary', 'neighbors', 'analogy', 'states', 'gradient_factors'):
+            if key in result: lines.append(key + ':\n' + json.dumps(result[key], ensure_ascii=False, indent=2))
         self.summary.setPlainText('\n\n'.join(lines)); self.align(self.summary)
         rows = next((result[key] for key in ('stages', 'comparisons', 'rows', 'characters', 'zipf', 'chunks') if key in result), [])
         if not rows and 'tokens' in result:
             rows = [{'index': i, 'token': token, 'id': result.get('ids', [None] * len(result['tokens']))[i]} for i, token in enumerate(result['tokens'])]
-        headers = list(rows[0]) if rows else []
+        headers = list(dict.fromkeys(key for row in rows for key in row)) if rows else []
         self.table.setColumnCount(len(headers)); self.table.setHorizontalHeaderLabels(headers)
         self.table.setRowCount(min(len(rows), 1000))
         for i, row in enumerate(rows[:1000]):
@@ -294,7 +301,7 @@ class CourseLab(QDialog):
         dialog = QDialog(self); dialog.setWindowTitle('Four-handout course guide'); dialog.resize(900, 700)
         layout = QVBoxLayout(dialog); browser = QTextBrowser(); layout.addWidget(browser)
         path = Path(__file__).resolve().parents[1] / 'docs' / 'COURSE_GUIDE.md'
-        browser.setMarkdown(path.read_text(encoding='utf-8') + '\n\n' + (path.parent / 'EXPANDED_LAB_GUIDE.md').read_text(encoding='utf-8'))
+        browser.setMarkdown(path.read_text(encoding='utf-8') + '\n\n' + (path.parent / 'EXPANDED_LAB_GUIDE.md').read_text(encoding='utf-8') + '\n\n' + (path.parent / 'ADVANCED_NLP_HOTFIX.md').read_text(encoding='utf-8'))
         dialog.show()
 
     def load_options(self):
@@ -313,8 +320,17 @@ class CourseLab(QDialog):
         if op in ('representation', 'stopwords'): path = path.with_name('representation_fa.txt')
         elif op == 'search': path = path.with_name('search_fa.txt')
         elif op in ('classify', 'classify_compare'): path = path.with_name('classification_fa_train.jsonl')
+        elif op in ('cooccurrence', 'embeddings'): path = path.with_name('advanced_embedding_corpus_fa.txt')
+        elif op in ('embedding_compare', 'sequence_compare'): path = path.with_name('advanced_train_fa.jsonl')
         if path.is_file(): self.corpus.setPlainText(path.read_text(encoding='utf-8'))
-        self.input.setPlainText('سلام! من کتاب ها را می خوانم. I love learning NLP!')
+        if op in ('cooccurrence', 'embeddings', 'embedding_compare', 'sequence_compare'):
+            self.language.setCurrentText('fa')
+            self.evaluation_records = None
+            if op in ('embedding_compare', 'sequence_compare'):
+                self.evaluation_records = [json.loads(row) for row in path.with_name('advanced_holdout_fa.jsonl').read_text(encoding='utf-8').splitlines() if row.strip()]
+            configs = {'embeddings': 'advanced_embedding_config.json', 'embedding_compare': 'advanced_compare_config.json', 'sequence_compare': 'advanced_sequence_config.json'}
+            self.config_editor.setPlainText(path.with_name(configs[op]).read_text(encoding='utf-8') if op in configs else '{}')
+        self.input.setPlainText('پزشک' if op == 'embeddings' else 'سلام! من کتاب ها را می خوانم. I love learning NLP!')
         self.model_path = None; self.model_label.setText('Model: train locally from the corpus')
 
     def load_corpus(self):

@@ -98,8 +98,8 @@ def vectorize(corpus, language='fa', ngram_min=1, ngram_max=1, min_df=1, max_df=
     import numpy as np
     if not corpus or not all(isinstance(d, str) for d in corpus):
         raise ValueError('Supply a nonempty list of documents.')
-    if idf_mode not in ('smooth', 'textbook') or norm not in ('l2', 'none'):
-        raise ValueError('Choose smooth/textbook IDF and l2/none normalization.')
+    if idf_mode not in ('smooth', 'textbook') or norm not in ('l1', 'l2', 'none'):
+        raise ValueError('Choose smooth/textbook IDF and l1/l2/none normalization.')
     if not 1 <= ngram_min <= ngram_max <= 5: raise ValueError('Require 1 <= ngram_min <= ngram_max <= 5.')
     stops = stopword_set(language, custom_stopwords, protected_words, preserve_negation, remove_stopwords)
     def analyzer(text):
@@ -115,7 +115,7 @@ def vectorize(corpus, language='fa', ngram_min=1, ngram_max=1, min_df=1, max_df=
         matrix = matrix.astype(float).tocsr(copy=True)
         if sublinear_tf: matrix.data = 1 + np.log(matrix.data)
         matrix = matrix.multiply(idf).tocsr(); matrix.eliminate_zeros()
-        return matrix_normalize(matrix, norm='l2') if norm == 'l2' else matrix
+        return matrix_normalize(matrix, norm=norm) if norm in ('l1', 'l2') else matrix
     return cv, counts, weight(counts), df, idf, weight
 
 

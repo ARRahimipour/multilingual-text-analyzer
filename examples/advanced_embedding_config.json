@@ -1,0 +1,9 @@
+{
+  "language": "fa",
+  "advanced": {
+    "architecture": "skipgram",
+    "dimensions": 32,
+    "epochs": 30,
+    "random_state": 42
+  }
+}

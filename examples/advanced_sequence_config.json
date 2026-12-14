@@ -1,0 +1,10 @@
+{
+  "language": "fa",
+  "advanced": {
+    "epochs": 12,
+    "batch_size": 8,
+    "dimensions": 32,
+    "hidden": 32,
+    "random_state": 42
+  }
+}
